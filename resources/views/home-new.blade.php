@@ -306,7 +306,7 @@
   .hn-stop-support .hn-button { margin-top:auto; align-self:flex-start; }
   .hn-why { position:relative; overflow:hidden; padding:58px 0; background:radial-gradient(circle at 26% 88%,rgba(251,206,71,.2),transparent 28%),radial-gradient(circle at 65% 8%,rgba(245,217,145,.24),transparent 30%),linear-gradient(115deg,#fffdf8,#fffaf0 50%,#fffdf9); }
   .hn-why:before { position:absolute; inset:0; background:linear-gradient(130deg,transparent 0 44%,rgba(247,225,160,.2) 44% 50%,transparent 50%); content:''; pointer-events:none; }
-  .hn-why__inner { position:relative; display:grid; grid-template-columns:minmax(320px,34%) minmax(0,1fr); gap:26px; }
+  .hn-why__inner { position:relative; display:grid; grid-template-columns:minmax(320px,34%) minmax(0,66%); gap:26px; }
   .hn-why__intro { position:relative; min-height:584px; padding-top:4px; }
   .hn-why__intro .hn-eyebrow { display:inline-flex; align-items:center; gap:10px; margin:0; padding:8px 14px; color:#173f39; background:#fff9dc; border:1px solid #ebd89a; border-radius:999px; font-size:12px; letter-spacing:.05em; }
   .hn-why__intro .hn-eyebrow:before { width:8px; height:8px; flex:none; background:#ffd31b; border-radius:50%; box-shadow:0 0 0 4px rgba(255,211,27,.18); content:''; }
@@ -1280,43 +1280,6 @@
     .hn-final__content>div:last-child { width:100%; align-items:stretch; flex-direction:column; }
     .hn-final__content>div:last-child a { justify-content:center; }
   }
-  /* Four reasons: clear typography, quiet iconography and two memorable service promises. */
-  .hn-why__grid { gap:16px; }
-  .hn-why__card { display:flex; min-height:270px; flex-direction:column; padding:25px 26px 23px; background:#fff; border:1px solid #e4e9df; border-radius:20px; box-shadow:0 14px 32px rgba(10,61,39,.07); }
-  .hn-why__card:before { top:0; left:0; width:100%; height:4px; background:var(--why-accent); border-radius:0; }
-  .hn-why__card:nth-child(1) { --why-accent:#f9df12; background:radial-gradient(circle at 100% 0,rgba(249,223,18,.13),transparent 50%),linear-gradient(145deg,#06422e,#062d1c); border-color:#0c5839; box-shadow:0 18px 36px rgba(6,45,28,.16); }
-  .hn-why__card:nth-child(2) { --why-accent:#d8a914; background:linear-gradient(150deg,#fffdf5,#fff 62%); }
-  .hn-why__card:nth-child(3) { --why-accent:#0b8a63; background:linear-gradient(150deg,#f3faf4,#fff 65%); }
-  .hn-why__card:nth-child(4) { --why-accent:#117b75; background:linear-gradient(150deg,#f4faf8,#fff 65%); }
-  .hn-why__top { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:18px; }
-  .hn-why__number { display:block; margin:0; color:var(--why-accent); font-size:13px; font-weight:900; letter-spacing:.16em; }
-  .hn-why__number:after { display:none; }
-  .hn-why__icon { width:54px; height:54px; margin:0; background:color-mix(in srgb,var(--why-accent) 12%,white); border:1px solid color-mix(in srgb,var(--why-accent) 28%,white); border-radius:15px; }
-  .hn-why__icon img { width:49px; height:49px; }
-  .hn-why__card:nth-child(1) .hn-why__icon { background:rgba(249,223,18,.13); border-color:rgba(249,223,18,.24); }
-  .hn-why__content { display:flex; width:100%; min-height:0; flex:1; flex-direction:column; padding:0; }
-  .hn-why__card h3 { max-width:330px; margin:0 0 10px; color:#133d30; font-size:18px; font-weight:800; line-height:1.37; letter-spacing:-.025em; }
-  .hn-why__card p { max-width:360px; margin:0; color:#65756c; font-size:13px; line-height:1.65; }
-  .hn-why__card:nth-child(1) h3 { color:#fff; }
-  .hn-why__card:nth-child(1) p { color:#c3dccd; }
-  .hn-why__metric { align-self:flex-start; margin-top:15px; padding:7px 12px; color:#076145; background:#e5f5e8; border:1px solid #cce8d2; border-radius:9px; font-size:18px; font-weight:900; line-height:1; }
-  .hn-why__metric small { font-size:11px; font-weight:800; letter-spacing:.02em; }
-  .hn-why__card:nth-child(4) .hn-why__metric { color:#0e6762; background:#e5f5f2; border-color:#c8e7e1; }
-  @media(max-width:1100px) {
-    .hn-why__card { min-height:290px; padding:21px; }
-    .hn-why__card h3 { font-size:17px; }
-  }
-  @media(max-width:900px) {
-    .hn-why__card { min-height:260px; }
-  }
-  @media(max-width:620px) {
-    .hn-why__grid { gap:12px; }
-    .hn-why__card { min-height:0; padding:20px 21px; }
-    .hn-why__top { margin-bottom:13px; }
-    .hn-why__card h3 { max-width:none; font-size:17px; }
-    .hn-why__card p { max-width:none; font-size:13px; }
-    .hn-why__metric { margin-top:13px; }
-  }
   @media (prefers-reduced-motion:reduce) {
     .hn-motion-ready .hn-reveal { opacity:1; transform:none; }
     .hn-faq details[open] p,.hn-hero__image,.hn-live-proof i { animation:none; }
@@ -1550,6 +1513,7 @@
       ],
     ],
   ][$locale];
+  $whyImages = [$vehicleFallbackImage, $heroImage, asset('storage/image/03bf4.jpg'), $routeImage];
   $iconAsset = fn (string $name): string => asset('nhat-duong-icon-assets/clean/'.$name);
   $whyIcons = [
     '<img src="'.$iconAsset('icon-bed.png').'" alt="">',
@@ -1911,16 +1875,16 @@
       <div class="hn-why__grid">
         @foreach($whyChoose['items'] as $index => [$title, $description])
           <article class="hn-why__card">
-            <div class="hn-why__top">
-              <span class="hn-why__number">{{ str_pad($index + 1, 2, '0', STR_PAD_LEFT) }}</span>
-              <span class="hn-why__icon" aria-hidden="true">{!! $whyIcons[$index] !!}</span>
-            </div>
+            <div class="hn-why__photo" aria-hidden="true"><img src="{{ $whyImages[$index] }}" alt="" loading="lazy"></div>
+            <div class="hn-why__fade" aria-hidden="true"></div>
             <div class="hn-why__content">
+              <div class="hn-why__number">{{ str_pad($index + 1, 2, '0', STR_PAD_LEFT) }}</div>
+              <i class="hn-why__icon">{!! $whyIcons[$index] !!}</i>
               <h3>{{ $title }}</h3>
               <p>{{ $description }}</p>
+              <span class="hn-why__arrow" aria-hidden="true">→</span>
             </div>
-            @if($index === 2)<span class="hn-why__metric">7 <small>km</small></span>@endif
-            @if($index === 3)<span class="hn-why__metric">24 <small>{{ ['vi' => 'giờ', 'en' => 'hours', 'ru' => 'часа'][$locale] }}</small></span>@endif
+            @if($index === 2)<span class="hn-why__badge">7 km</span>@endif
           </article>
         @endforeach
       </div>
