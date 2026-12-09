@@ -649,7 +649,7 @@
   .hn-route-summary { position:relative; overflow:hidden; background:linear-gradient(100deg,#fffef9,#fffdf2 70%,#fff9dc); border-block:1px solid #e9e2cf; box-shadow:0 9px 24px rgba(80,65,25,.055); }
   .hn-route-summary:before { display:none; }
   .hn-route-summary .hn-eyebrow { display:block; padding:0; color:#4d5b54; background:transparent; border-radius:0; font-size:9px; letter-spacing:.08em; }
-  .hn-route-summary h2 { color:#073a2a; }
+  .hn-route-summary h2 { color:#073a2a; font-size:19px; }
   .hn-route-summary dl>div { transition:background-color .2s ease,transform .2s ease; }
   .hn-route-summary dl>div:first-child dd { color:#9a6b00; font-size:17px; white-space:nowrap; }
   .hn-route-summary .hn-text-link { min-height:48px; margin-left:18px; padding:0 24px; color:#17362b; background:#f9df12; border-radius:8px; box-shadow:0 8px 18px rgba(164,144,0,.17); }
