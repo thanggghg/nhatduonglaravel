@@ -1309,7 +1309,7 @@
   .hn-why__badge { right:17px; bottom:16px; padding:9px 15px; color:#12372c; background:#ffdf12; border-radius:999px; font-size:14px; }
   .hn-why__card--calendar .hn-why__photo { display:grid; place-items:end center; background:radial-gradient(circle at 82% 37%,#e1f3fd,transparent 64%),linear-gradient(145deg,#f7fcff,#e4f3fb); }
   .hn-why__card--calendar .hn-why__photo img { width:94%; height:87%; object-fit:contain; filter:drop-shadow(0 14px 13px rgba(35,94,140,.17)); }
-  @media(max-width:1100px) {
+  @media(max-width:1250px) {
     .hn-why__inner { grid-template-columns:1fr; gap:26px; }
     .hn-why__intro { min-height:0; }
     .hn-why__intro h2 { max-width:820px; font-size:42px; }
