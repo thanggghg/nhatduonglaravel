@@ -1548,9 +1548,9 @@
     ['name' => $officeLabels['da_nang'], 'address' => '709 Nguyễn Tất Thành, P. Thanh Khê, TP. Đà Nẵng'],
   ];
   $officeImages = [
-    asset('images/offices/office-ho-chi-minh.jpg').'?v=20261012-2',
-    asset('images/offices/office-nha-trang.jpg').'?v=20261012-2',
-    asset('images/offices/office-cam-ranh.jpg').'?v=20261012-2',
+    asset('images/offices/office-ho-chi-minh-20261209.jpg'),
+    asset('images/offices/office-nha-trang-20261209.jpg'),
+    asset('images/offices/office-cam-ranh-20261209.jpg'),
     asset('images/faq-bus.jpg').'?v=20261012',
   ];
   $officePins = [$iconAsset('pin-hcm.png'), $iconAsset('pin-nhatrang.png'), $iconAsset('pin-camranh.png'), asset('nhat-duong-icon-assets/icon-location.png')];
