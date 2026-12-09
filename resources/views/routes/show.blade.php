@@ -196,7 +196,7 @@
                         <span class="route-status">{{ $copy['availability'] }}</span>
                     </div>
                     <span class="route-booking__label">{{ $copy['book'] }}</span>
-                    <a class="route-booking__action" href="{{ route('booking.redirect', ['route_id' => $route->id, 'source_page' => 'route_detail']) }}">
+                    <a class="route-booking__action" href="{{ route('booking.redirect', ['route_id' => $route->id, 'source_page' => 'route_detail', 'lang' => $locale]) }}">
                         {{ $copy['book_now'] }}
                         <svg width="17" height="17" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 12h14m-6-6 6 6-6 6"/></svg>
                     </a>
@@ -324,7 +324,7 @@
         <div class="route-shell route-final__inner">
             <div><h2>{{ $copy['ready'] }}</h2><p>{{ $copy['ready_text'] }}</p></div>
             <div class="route-final__actions">
-                <a href="{{ route('booking.redirect', ['route_id' => $route->id, 'source_page' => 'route_detail_bottom']) }}">{{ $copy['book_now'] }}</a>
+                <a href="{{ route('booking.redirect', ['route_id' => $route->id, 'source_page' => 'route_detail_bottom', 'lang' => $locale]) }}">{{ $copy['book_now'] }}</a>
                 <a href="tel:1900 2879">{{ $copy['support'] }}</a>
             </div>
         </div>

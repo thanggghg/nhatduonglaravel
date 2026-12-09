@@ -15,8 +15,13 @@ class BookingRedirectController extends Controller
         $sourcePage = $request->string('source_page', 'unknown')->limit(100)->value();
 
         if (!$bookingUrl || $bookingUrl === 'https://example.com/book' || !filter_var($bookingUrl, FILTER_VALIDATE_URL)) {
-            return redirect()->route('booking.search', ['route_id' => $route->id])
-                ->withErrors(['booking' => 'Online booking is not configured for this route.']);
+            $locale = $request->string('lang')->lower()->value();
+
+            return redirect()->route('booking.search', [
+                'route_id' => $route->id,
+                'departDate' => now()->format('d-m-Y'),
+                'lang' => in_array($locale, ['vi', 'en', 'ru'], true) ? $locale : 'vi',
+            ]);
         }
 
         // Log booking click
