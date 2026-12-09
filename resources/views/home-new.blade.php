@@ -1280,6 +1280,54 @@
     .hn-final__content>div:last-child { width:100%; align-items:stretch; flex-direction:column; }
     .hn-final__content>div:last-child a { justify-content:center; }
   }
+  /* Reference-led reasons: image-led cards, four accent colors and a larger coach vignette. */
+  .hn-why { padding:72px 0 76px; background:radial-gradient(circle at 4% 88%,rgba(247,184,35,.22),transparent 29%),radial-gradient(circle at 75% 0,rgba(255,229,166,.24),transparent 37%),#fffaf2; }
+  .hn-why__inner { width:min(1480px,calc(100% - 64px)); grid-template-columns:minmax(340px,38%) minmax(0,1fr); gap:30px; }
+  .hn-why__intro { min-height:634px; }
+  .hn-why__intro .hn-eyebrow { padding:10px 16px; border-color:#ecc65b; background:#fff8dc; box-shadow:0 5px 16px rgba(142,104,23,.12); }
+  .hn-why__intro .hn-eyebrow:before { width:auto; height:auto; background:none; border-radius:0; box-shadow:none; color:#eeac00; content:'✦'; font-size:19px; }
+  .hn-why__intro h2 { max-width:570px; margin:23px 0 15px; font-size:clamp(39px,4vw,60px); line-height:1.06; }
+  .hn-why__intro h2 em { color:#efb900; }
+  .hn-why__lead { max-width:505px; color:#56645e; font-size:16px; line-height:1.6; }
+  .hn-why__lead:before { display:block; width:90px; height:3px; margin:0 0 16px; background:#ecb400; content:''; }
+  .hn-why__bus { right:-10px; bottom:-76px; left:-32px; height:315px; clip-path:none; mask-image:linear-gradient(to bottom,transparent 0,#000 16% 100%); }
+  .hn-why__grid { gap:20px; }
+  .hn-why__card { min-height:307px; border-color:color-mix(in srgb,var(--why-accent) 40%,#fff); border-radius:25px; box-shadow:0 14px 28px rgba(63,53,23,.13); }
+  .hn-why__card:nth-child(1) { --why-accent:#e7a600; --why-soft:#fff9e8; }
+  .hn-why__card:nth-child(2) { --why-accent:#e4514e; --why-soft:#fff7f4; }
+  .hn-why__card:nth-child(3) { --why-accent:#008b7c; --why-soft:#f1fffb; }
+  .hn-why__card:nth-child(4) { --why-accent:#0785d0; --why-soft:#f4faff; }
+  .hn-why__card:before { width:44%; height:5px; }
+  .hn-why__photo { width:61%; }
+  .hn-why__photo img { object-position:center; }
+  .hn-why__fade { background:linear-gradient(90deg,var(--why-soft) 0 42%,color-mix(in srgb,var(--why-soft) 92%,transparent) 55%,rgba(255,255,255,.58) 68%,transparent 95%); }
+  .hn-why__content { width:67%; min-height:307px; padding:23px 10px 21px 23px; }
+  .hn-why__number { font-size:27px; }
+  .hn-why__icon { width:44px; height:44px; }
+  .hn-why__card h3 { font-size:17px; font-weight:800; line-height:1.27; }
+  .hn-why__card p { font-size:12px; line-height:1.55; }
+  .hn-why__badge { right:17px; bottom:16px; padding:9px 15px; color:#12372c; background:#ffdf12; border-radius:999px; font-size:14px; }
+  .hn-why__card--calendar .hn-why__photo { display:grid; place-items:end center; background:radial-gradient(circle at 82% 37%,#e1f3fd,transparent 64%),linear-gradient(145deg,#f7fcff,#e4f3fb); }
+  .hn-why__card--calendar .hn-why__photo img { width:94%; height:87%; object-fit:contain; filter:drop-shadow(0 14px 13px rgba(35,94,140,.17)); }
+  @media(max-width:1100px) {
+    .hn-why__inner { grid-template-columns:1fr; gap:26px; }
+    .hn-why__intro { min-height:0; }
+    .hn-why__intro h2 { max-width:820px; font-size:42px; }
+    .hn-why__bus { display:none; }
+  }
+  @media(max-width:620px) {
+    .hn-why { padding:44px 0 52px; }
+    .hn-why__inner { width:min(100% - 28px,1480px); gap:24px; }
+    .hn-why__intro h2 { font-size:34px; }
+    .hn-why__lead { font-size:14px; }
+    .hn-why__grid { gap:15px; }
+    .hn-why__card { min-height:245px; border-radius:20px; }
+    .hn-why__content { width:69%; min-height:245px; padding:17px 9px 18px 18px; }
+    .hn-why__number { font-size:20px; }
+    .hn-why__card h3 { font-size:15px; }
+    .hn-why__card p { font-size:11px; }
+    .hn-why__card--calendar .hn-why__photo img { width:100%; }
+  }
   @media (prefers-reduced-motion:reduce) {
     .hn-motion-ready .hn-reveal { opacity:1; transform:none; }
     .hn-faq details[open] p,.hn-hero__image,.hn-live-proof i { animation:none; }
@@ -1513,7 +1561,7 @@
       ],
     ],
   ][$locale];
-  $whyImages = [$vehicleFallbackImage, $heroImage, asset('storage/image/03bf4.jpg'), $routeImage];
+  $whyImages = [asset('images/why-choose/lounge.jpg'), $heroImage, asset('storage/image/03bf4.jpg'), asset('nhat-duong-icon-assets/clean/img-calendar.png')];
   $iconAsset = fn (string $name): string => asset('nhat-duong-icon-assets/clean/'.$name);
   $whyIcons = [
     '<img src="'.$iconAsset('icon-bed.png').'" alt="">',
@@ -1874,7 +1922,7 @@
       </div>
       <div class="hn-why__grid">
         @foreach($whyChoose['items'] as $index => [$title, $description])
-          <article class="hn-why__card">
+          <article class="hn-why__card{{ $index === 3 ? ' hn-why__card--calendar' : '' }}">
             <div class="hn-why__photo" aria-hidden="true"><img src="{{ $whyImages[$index] }}" alt="" loading="lazy"></div>
             <div class="hn-why__fade" aria-hidden="true"></div>
             <div class="hn-why__content">
