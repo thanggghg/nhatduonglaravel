@@ -732,6 +732,11 @@
   .hn-final:before { position:absolute; right:-70px; bottom:-180px; width:320px; height:320px; border:1px solid rgba(255,255,255,.09); border-radius:50%; box-shadow:0 0 0 34px rgba(255,255,255,.018),0 0 0 68px rgba(255,255,255,.012); content:''; }
   .hn-final__content { position:relative; }
   .hn-footer { background:#fffbea; border-top:1px solid #e9dfb9; }
+  .hn-footer .hn-shell { display:block; }
+  .hn-footer .nd-legal { color:#385246; }
+  .hn-footer .nd-legal h3 { color:#073a2a; }
+  .hn-footer__bottom { display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px 22px; align-items:center; padding-top:17px; border-top:1px solid #e9dfb9; }
+  .hn-footer__bottom a { color:#0b6540; font-weight:700; text-decoration:underline; text-underline-offset:3px; }
   .hn-motion-ready .hn-reveal { opacity:0; transform:translateY(18px); transition:opacity .55s ease var(--hn-reveal-delay,0ms),transform .55s cubic-bezier(.2,.72,.25,1) var(--hn-reveal-delay,0ms); }
   .hn-motion-ready .hn-reveal.is-visible { opacity:1; transform:none; }
   @keyframes hn-faq-answer { from { opacity:0; transform:translateY(-5px); } to { opacity:1; transform:none; } }
@@ -1991,7 +1996,10 @@
 <a class="hn-support-float" href="{{ $supportHref }}" aria-label="{{ $productCopy['support_call'] }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h3l1.5 4-2.2 1.6a14 14 0 0 0 6.8 6.8L17.7 13l4 1.5v3c0 1.1-.9 2-2 2C10.5 19.5 4.5 13.5 4.5 4.3c0-.7.5-1.3 1.2-1.3H7Z"/></svg><span>{{ $productCopy['support_online'] }}</span></a>
 <nav class="hn-mobile-booking-bar" aria-label="Booking actions"><a href="#booking">{{ $copy['book'] }}</a><a href="{{ $supportHref }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h3l1.5 4-2.2 1.6a14 14 0 0 0 6.8 6.8L17.7 13l4 1.5v3c0 1.1-.9 2-2 2C10.5 19.5 4.5 13.5 4.5 4.3c0-.7.5-1.3 1.2-1.3H7Z"/></svg>{{ $homeUi['call'] }}</a></nav>
 
-<footer class="hn-footer"><div class="hn-shell"><span>© {{ now()->year }} Nhat Duong</span><span>{{ $copy['footer'] }}</span></div></footer>
+<footer class="hn-footer"><div class="hn-shell">
+  @include('partials.company-legal')
+  <div class="hn-footer__bottom"><span>© {{ now()->year }} Nhat Duong · {{ $copy['footer'] }}</span><a href="{{ route('payment.methods', ['lang' => 'vi']) }}">Chính sách thanh toán</a></div>
+</div></footer>
 
 <script>
   (() => {

@@ -41,6 +41,8 @@ class SitemapController extends Controller
                 'lastmod' => $page->updated_at?->toAtomString(),
             ]));
 
+        $urls->push(['loc' => Seo::route('payment.methods', ['lang' => 'vi']), 'lastmod' => null]);
+
         return response()
             ->view('sitemap', ['urls' => $urls->unique('loc')->values()])
             ->header('Content-Type', 'application/xml; charset=UTF-8');

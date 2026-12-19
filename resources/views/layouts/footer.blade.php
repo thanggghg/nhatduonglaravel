@@ -15,7 +15,7 @@
 <footer style="color:#fff; background: radial-gradient(circle at 20% 18%,rgba(249,178,26,.16),transparent 24%), linear-gradient(180deg,#0a5d03,#043801); padding:64px 2vw 26px;">
   <div style="width:min(1600px,98%); margin:0 auto; padding:0 16px;">
 
-    <div style="display:grid; grid-template-columns:1.2fr .8fr .8fr 1fr; gap:28px; padding-bottom:40px; border-bottom:1px solid rgba(255,255,255,.14);" class="footer-grid">
+    <div style="display:grid; grid-template-columns:1.2fr .8fr .8fr 1fr; gap:28px; padding-bottom:40px;" class="footer-grid">
 
       {{-- Brand --}}
       <div>
@@ -60,7 +60,7 @@
             ['☎','Hotline: 1900 2879','tel:19002879'],
             ['📍',$footerCopy['route'],null],
             ['⏱',$footerCopy['support'],null],
-            ['✉','info@nhatduong.com','mailto:info@nhatduong.com'],
+            ['✉','Binhminhbus@gmail.com','mailto:Binhminhbus@gmail.com'],
           ] as [$icon,$text,$href])
           <div style="display:flex; align-items:center; gap:10px;">
             <span style="width:30px; height:30px; border-radius:50%; background:rgba(249,178,26,.20); display:grid; place-items:center; font-size:13px; flex-shrink:0;">{{ $icon }}</span>
@@ -77,10 +77,15 @@
 
     </div>
 
+    <div style="border-top:1px solid rgba(255,255,255,.14); border-bottom:1px solid rgba(255,255,255,.14); color:rgba(255,255,255,.82);">
+      @include('partials.company-legal')
+    </div>
+
     {{-- Bottom --}}
     <div style="display:flex; justify-content:space-between; gap:18px; flex-wrap:wrap; padding-top:24px; color:rgba(255,255,255,.60); font-size:13px; font-weight:750;">
        <span>© {{ date('Y') }} {{ $footerCopy['rights'] }}</span>
-      <div style="display:flex; gap:20px;">
+      <div style="display:flex; gap:20px; flex-wrap:wrap;">
+        <a href="{{ route('payment.methods', ['lang' => 'vi']) }}" style="color:rgba(255,255,255,.75); text-decoration:none;">Chính sách thanh toán</a>
         <a href="{{ route('pages.show', ['slug' => 'chinh-sach-bao-mat', 'lang' => 'vi']) }}" style="color:rgba(255,255,255,.55); text-decoration:none; transition:color .2s;"
             onmouseover="this.style.color='#f9b21a'" onmouseout="this.style.color='rgba(255,255,255,.55)'">{{ $footerCopy['privacy'] }}</a>
         <a href="{{ route('pages.show', ['slug' => 'dieu-khoan-su-dung', 'lang' => 'vi']) }}" style="color:rgba(255,255,255,.55); text-decoration:none; transition:color .2s;"

@@ -14,6 +14,21 @@ class PageController extends Controller
         return $this->show($request, 've-chung-toi');
     }
 
+    public function paymentMethods()
+    {
+        $locale = 'vi';
+        $url = Seo::route('payment.methods', ['lang' => 'vi']);
+        Seo::configure(
+            'Chính sách thanh toán | Nhà xe Nhật Dương',
+            'Tìm hiểu cách thanh toán bằng VietQR, chuyển khoản và hỗ trợ thanh toán sau khi nhà xe xác nhận.',
+            $url,
+            $locale
+        );
+        $seoAlternates = ['vi' => $url];
+
+        return view('pages.payment-methods', compact('locale', 'seoAlternates'));
+    }
+
     public function show(Request $request, $slug)
     {
         $page = Page::where('slug', $slug)

@@ -108,5 +108,6 @@ Route::prefix('admin')->name('admin.')->middleware('noindex')->group(function ()
 
 // Static Pages (must be last)
 Route::get('/ve-chung-toi', [PageController::class, 'about'])->name('about');
+Route::get('/hinh-thuc-thanh-toan', [PageController::class, 'paymentMethods'])->name('payment.methods');
 
 Route::get('/{slug}', [PageController::class, 'show'])->name('pages.show');
