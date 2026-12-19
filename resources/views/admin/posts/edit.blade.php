@@ -302,19 +302,25 @@
             const selection = window.getSelection();
             if (!selection?.rangeCount) return;
             const range = selection.getRangeAt(0);
-            if (editor.contains(range.commonAncestorContainer)) savedRange = range.cloneRange();
+            if (editor.contains(range.startContainer) && editor.contains(range.endContainer)) {
+                savedRange = range.cloneRange();
+            }
         };
         const restoreSelection = () => {
-            if (!savedRange) {
-                editor.focus();
-                return;
-            }
+            // Focusing first may collapse the browser selection; restore it afterwards.
+            editor.focus();
+            if (!savedRange || !editor.contains(savedRange.startContainer) || !editor.contains(savedRange.endContainer)) return;
             const selection = window.getSelection();
             selection.removeAllRanges();
             selection.addRange(savedRange);
         };
         editor.addEventListener('input', sync);
-        ['keyup', 'mouseup', 'focus'].forEach((eventName) => editor.addEventListener(eventName, saveSelection));
+        document.addEventListener('selectionchange', () => {
+            if (document.activeElement === editor) saveSelection();
+        });
+        // Capture before a select/button takes focus away from the editable text.
+        editor.closest('.post-editor__rich-text').querySelector('.post-editor__toolbar')
+            .addEventListener('pointerdown', saveSelection, true);
 
         let selectedImage = null;
         const selectImage = (image) => {
