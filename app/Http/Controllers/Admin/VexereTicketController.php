@@ -76,9 +76,13 @@ class VexereTicketController extends Controller
                 }
 
                 if (!$response->successful()) {
-                    $error = $response->status() === 401 || $response->status() === 403
-                        ? 'Token VeXeRe không hợp lệ hoặc không có quyền xem vé. Vui lòng kiểm tra tài khoản TMS.'
-                        : 'Chưa lấy được danh sách vé từ VeXeRe. Vui lòng thử lại sau.';
+                    $error = match (true) {
+                        $response->status() === 403 && $tmsTokens->usingWebsiteOAuth()
+                            => 'Token OAuth của website không có quyền TMS. Cần refresh token của tài khoản BMS/TMS để xem vé.',
+                        in_array($response->status(), [401, 403], true)
+                            => 'Token VeXeRe không hợp lệ hoặc không có quyền xem vé. Vui lòng kiểm tra tài khoản TMS.',
+                        default => 'Chưa lấy được danh sách vé từ VeXeRe. Vui lòng thử lại sau.',
+                    };
                 } elseif (!is_array($response->json('data.booking'))) {
                     $error = 'Dữ liệu vé VeXeRe trả về không đúng định dạng dự kiến.';
                 } else {

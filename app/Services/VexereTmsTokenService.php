@@ -32,6 +32,11 @@ class VexereTmsTokenService
         return filled(config('services.vexere_tms.refresh_token'));
     }
 
+    public function usingWebsiteOAuth(): bool
+    {
+        return !$this->hasRefreshToken() && blank(config('services.vexere_tms.token'));
+    }
+
     public function token(): string
     {
         if ($this->hasRefreshToken()) {

@@ -191,7 +191,7 @@ class AdminVexereTicketTest extends TestCase
 
         $this->actingAs($admin)->get(route('admin.vexere-tickets.index'))
             ->assertOk()
-            ->assertSee('không có quyền xem vé')
+            ->assertSee('Token OAuth của website không có quyền TMS')
             ->assertDontSee('website-oauth-token');
 
         Http::assertSentCount(2);
