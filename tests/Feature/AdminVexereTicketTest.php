@@ -30,13 +30,30 @@ class AdminVexereTicketTest extends TestCase
         $admin->assignRole('admin');
         config()->set('services.vexere_tms.token', 'test-only-token');
         config()->set('services.vexere_tms.company_id', 32151);
+        config()->set('services.vexere_tms.detail_company_id', 39221);
 
-        Http::fake(['vctrip.vexere.com/daterange*' => Http::response([
-            'data' => ['booking' => [
-                ['code' => 'AE3310', 'booking_code' => 'LU31C18'],
-                ['code' => 'O620Q8', 'booking_code' => '2E2CGHU'],
-            ]],
-        ])]);
+        Http::preventStrayRequests();
+        Http::fake([
+            'vctrip.vexere.com/daterange*' => Http::response([
+                'data' => ['booking' => [
+                    ['code' => 'AE3310', 'booking_code' => 'LU31C18'],
+                    ['code' => 'O620Q8', 'booking_code' => '2E2CGHU'],
+                ]],
+            ]),
+            'api.vexere.com/v1/booking/bylistbookingcode*' => Http::response([
+                'data' => [[
+                    'code' => 'LU31C18',
+                    'trip_date' => '22-12-2026 05:00',
+                    'from' => 'TP. Hồ Chí Minh',
+                    'to' => 'Cam Ranh',
+                    'customer' => ['name' => 'Khách thử', 'phone' => '0900000000', 'id_number' => 'DO_NOT_SHOW'],
+                    'ticket' => ['code' => 'AE3310', 'detail_info' => [
+                        ['seat' => 'A01|1|1|1', 'customer_name' => 'Khách thử', 'fare' => 500000],
+                    ]],
+                    'final_price' => 500000,
+                ]],
+            ]),
+        ]);
 
         $this->actingAs($admin)
             ->get(route('admin.vexere-tickets.index', [
@@ -48,6 +65,9 @@ class AdminVexereTicketTest extends TestCase
             ->assertSee('AE3310')
             ->assertSee('LU31C18')
             ->assertSee('O620Q8')
+            ->assertSee('Khách thử')
+            ->assertSee('A01')
+            ->assertDontSee('DO_NOT_SHOW')
             ->assertDontSee('test-only-token');
 
         Http::assertSent(fn ($request) =>
@@ -56,6 +76,12 @@ class AdminVexereTicketTest extends TestCase
             && $request['from_date'] === '15-12-2026'
             && $request['to_date'] === '31-12-2026'
             && $request['group_conditions'] === 'BookingCode,TripId'
+        );
+        Http::assertSent(fn ($request) =>
+            str_contains($request->url(), '/v1/booking/bylistbookingcode')
+            && $request['list_booking_code[0]'] === 'LU31C18'
+            && $request['company_id'] == 39221
+            && $request['is_bms_ticket_report'] == 1
         );
     }
 

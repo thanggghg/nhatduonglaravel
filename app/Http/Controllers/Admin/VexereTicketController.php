@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Services\VexereTmsBookingDetailService;
 use App\Services\VexereTmsTokenService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -12,7 +13,7 @@ use Throwable;
 
 class VexereTicketController extends Controller
 {
-    public function index(Request $request, VexereTmsTokenService $tmsTokens)
+    public function index(Request $request, VexereTmsTokenService $tmsTokens, VexereTmsBookingDetailService $bookingDetails)
     {
         $today = Carbon::today('Asia/Ho_Chi_Minh');
         $filters = $request->validate([
@@ -34,6 +35,7 @@ class VexereTicketController extends Controller
         $tickets = [];
         $error = null;
         $hasNext = false;
+        $baseQuery = [];
 
         if (!$tmsTokens->configured()) {
             $error = 'Chưa cấu hình tài khoản OAuth hoặc token VeXeRe TMS trên máy chủ.';
@@ -43,7 +45,7 @@ class VexereTicketController extends Controller
                     static fn (int $id) => [$id],
                     [220, 230, 310, 320, 330, 340, 350, 360, 370, 380, 410, 420, 500, 700, 800, 900]
                 ));
-                $query = [
+                $baseQuery = [
                     'page' => $page,
                     'num_of_row' => 100,
                     'status' => -3,
@@ -68,7 +70,7 @@ class VexereTicketController extends Controller
                     ->withHeaders(['origin-request-product' => 'tms'])
                     ->connectTimeout(5)
                     ->timeout(15)
-                    ->get(config('services.vexere_tms.ticket_url'), $query);
+                    ->get(config('services.vexere_tms.ticket_url'), $baseQuery);
                 $response = $fetch($tmsTokens->token());
                 if ($response->status() === 401 && $tmsTokens->canRenew()) {
                     $tmsTokens->invalidate();
@@ -105,9 +107,21 @@ class VexereTicketController extends Controller
         }
 
         $selected = collect($tickets)->firstWhere('code', $filters['selected'] ?? '');
+        $details = [];
+        $detailError = null;
+        if ($selected && !$error) {
+            try {
+                $details = $bookingDetails->lookup($selected['booking_code'], $baseQuery, $tmsTokens);
+                if (!$details) {
+                    $detailError = 'Chưa tìm thấy chi tiết cho mã đặt chỗ này trên VeXeRe.';
+                }
+            } catch (Throwable) {
+                $detailError = 'Không tải được thông tin chi tiết vé. Vui lòng thử chọn lại sau.';
+            }
+        }
 
         return view('admin.vexere-tickets.index', compact(
-            'tickets', 'selected', 'fromDate', 'toDate', 'page', 'hasNext', 'error'
+            'tickets', 'selected', 'details', 'detailError', 'fromDate', 'toDate', 'page', 'hasNext', 'error'
         ));
     }
 }
