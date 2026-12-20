@@ -58,6 +58,8 @@ return [
     'vexere_tms' => [
         'ticket_url' => env('VEXERE_TMS_TICKET_URL', 'https://vctrip.vexere.com/daterange'),
         'token' => env('VEXERE_TMS_TOKEN'),
+        'oauth_url' => env('VEXERE_TMS_OAUTH_URL', 'https://account-service.vexere.com/v1/oauth/token'),
+        'refresh_token' => env('VEXERE_TMS_REFRESH_TOKEN'),
         'company_id' => env('VEXERE_TMS_COMPANY_ID', 32151),
     ],
 

@@ -3,14 +3,16 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Services\VexereTmsTokenService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
+use RuntimeException;
 use Throwable;
 
 class VexereTicketController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request, VexereTmsTokenService $tmsTokens)
     {
         $today = Carbon::today('Asia/Ho_Chi_Minh');
         $filters = $request->validate([
@@ -31,46 +33,51 @@ class VexereTicketController extends Controller
         $page = (int) ($filters['page'] ?? 1);
         $tickets = [];
         $error = null;
-        $token = config('services.vexere_tms.token');
         $hasNext = false;
 
-        if (!is_string($token) || trim($token) === '') {
-            $error = 'Chưa cấu hình token VeXeRe TMS trên máy chủ.';
+        if (!$tmsTokens->configured()) {
+            $error = 'Chưa cấu hình token hoặc refresh token VeXeRe TMS trên máy chủ.';
         } else {
             try {
                 $sources = array_merge([[200, 210]], array_map(
                     static fn (int $id) => [$id],
                     [220, 230, 310, 320, 330, 340, 350, 360, 370, 380, 410, 420, 500, 700, 800, 900]
                 ));
-                $response = Http::acceptJson()
-                    ->withToken(trim($token))
+                $query = [
+                    'page' => $page,
+                    'num_of_row' => 100,
+                    'status' => -3,
+                    'type' => '2,3,4',
+                    'is_bms_confirmed' => 0,
+                    'has_sold_date' => 0,
+                    'company_id' => config('services.vexere_tms.company_id'),
+                    'customer_status' => 0,
+                    'sort' => 'asc',
+                    'sort_by' => 'created_date',
+                    'source_filter' => json_encode(array_map(
+                        static fn (array $ids) => ['ticket_source' => count($ids) === 1 ? $ids[0] : $ids],
+                        $sources
+                    ), JSON_THROW_ON_ERROR),
+                    'condition' => 'created_date',
+                    'group_conditions' => 'BookingCode,TripId',
+                    'from_date' => $fromDate,
+                    'to_date' => $toDate,
+                ];
+                $fetch = fn (string $token) => Http::acceptJson()
+                    ->withToken($token)
                     ->withHeaders(['origin-request-product' => 'tms'])
                     ->connectTimeout(5)
                     ->timeout(15)
-                    ->get(config('services.vexere_tms.ticket_url'), [
-                        'page' => $page,
-                        'num_of_row' => 100,
-                        'status' => -3,
-                        'type' => '2,3,4',
-                        'is_bms_confirmed' => 0,
-                        'has_sold_date' => 0,
-                        'company_id' => config('services.vexere_tms.company_id'),
-                        'customer_status' => 0,
-                        'sort' => 'asc',
-                        'sort_by' => 'created_date',
-                        'source_filter' => json_encode(array_map(
-                            static fn (array $ids) => ['ticket_source' => count($ids) === 1 ? $ids[0] : $ids],
-                            $sources
-                        ), JSON_THROW_ON_ERROR),
-                        'condition' => 'created_date',
-                        'group_conditions' => 'BookingCode,TripId',
-                        'from_date' => $fromDate,
-                        'to_date' => $toDate,
-                    ]);
+                    ->get(config('services.vexere_tms.ticket_url'), $query);
+                $response = $fetch($tmsTokens->token());
+                if ($response->status() === 401 && $tmsTokens->hasRefreshToken()) {
+                    $tmsTokens->invalidate();
+                    $response = $fetch($tmsTokens->refresh());
+                }
 
                 if (!$response->successful()) {
                     $error = $response->status() === 401 || $response->status() === 403
-                        ? 'Token VeXeRe không hợp lệ hoặc đã hết hạn. Vui lòng cập nhật token trên máy chủ.'
+                        ? 'Token VeXeRe không hợp lệ hoặc không có quyền xem vé. Vui lòng kiểm tra tài khoản TMS.'
                         : 'Chưa lấy được danh sách vé từ VeXeRe. Vui lòng thử lại sau.';
                 } elseif (!is_array($response->json('data.booking'))) {
                     $error = 'Dữ liệu vé VeXeRe trả về không đúng định dạng dự kiến.';
@@ -85,6 +92,8 @@ class VexereTicketController extends Controller
                     }
                     $hasNext = count($response->json('data.booking')) >= 100;
                 }
+            } catch (RuntimeException $exception) {
+                $error = 'Không thể cấp lại token VeXeRe TMS. Vui lòng kiểm tra refresh token trên máy chủ.';
             } catch (Throwable $exception) {
                 report($exception);
                 $error = 'Không kết nối được với VeXeRe. Vui lòng thử lại sau.';

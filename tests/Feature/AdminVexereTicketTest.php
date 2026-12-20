@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Services\VexereTmsTokenService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Spatie\Permission\Models\Role;
@@ -91,5 +92,79 @@ class AdminVexereTicketTest extends TestCase
             ->assertSessionHasErrors('from_date');
 
         Http::assertNothingSent();
+    }
+
+    public function test_admin_refreshes_tms_token_server_side_and_caches_it(): void
+    {
+        $admin = User::factory()->create();
+        Role::create(['name' => 'admin']);
+        $admin->assignRole('admin');
+        config()->set('app.key', 'base64:'.base64_encode(str_repeat('x', 32)));
+        config()->set('services.vexere_tms.token', null);
+        config()->set('services.vexere_tms.refresh_token', 'test-refresh-token');
+
+        Http::preventStrayRequests();
+        Http::fake([
+            'account-service.vexere.com/v1/oauth/token' => Http::response([
+                'access_token' => 'test-access-token',
+                'refresh_token' => 'test-rotated-refresh-token',
+                'expires_in' => 3600,
+            ]),
+            'vctrip.vexere.com/daterange*' => Http::response([
+                'data' => ['booking' => [['code' => 'AE3310', 'booking_code' => 'LU31C18']]],
+            ]),
+        ]);
+
+        $this->actingAs($admin)->get(route('admin.vexere-tickets.index'))
+            ->assertOk()
+            ->assertSee('LU31C18')
+            ->assertDontSee('test-access-token')
+            ->assertDontSee('test-refresh-token');
+        $this->actingAs($admin)->get(route('admin.vexere-tickets.index'))
+            ->assertOk();
+
+        Http::assertSentCount(3); // One refresh, two ticket list requests.
+        Http::assertSent(fn ($request) =>
+            str_contains($request->url(), '/v1/oauth/token')
+            && $request['grant_type'] === 'refresh_token'
+            && $request['refresh_token'] === 'test-refresh-token'
+            && $request->hasHeader('origin-request-product', 'bms')
+        );
+        $this->assertSame('test-access-token', app(VexereTmsTokenService::class)->token());
+    }
+
+    public function test_tms_unauthorized_response_renews_access_token_once(): void
+    {
+        $admin = User::factory()->create();
+        Role::create(['name' => 'admin']);
+        $admin->assignRole('admin');
+        config()->set('app.key', 'base64:'.base64_encode(str_repeat('x', 32)));
+        config()->set('services.vexere_tms.token', null);
+        config()->set('services.vexere_tms.refresh_token', 'initial-refresh');
+
+        $refreshes = 0;
+        $lookups = 0;
+        Http::preventStrayRequests();
+        Http::fake(function ($request) use (&$refreshes, &$lookups) {
+            if (str_contains($request->url(), '/v1/oauth/token')) {
+                $refreshes++;
+                return Http::response([
+                    'access_token' => 'access-'.$refreshes,
+                    'refresh_token' => 'refresh-'.$refreshes,
+                    'expires_in' => 3600,
+                ]);
+            }
+            $lookups++;
+            return $lookups === 1
+                ? Http::response([], 401)
+                : Http::response(['data' => ['booking' => [['code' => 'AE3310', 'booking_code' => 'LU31C18']]]]);
+        });
+
+        $this->actingAs($admin)->get(route('admin.vexere-tickets.index'))
+            ->assertOk()->assertSee('LU31C18');
+
+        $this->assertSame(2, $refreshes);
+        $this->assertSame(2, $lookups);
+        $this->assertSame('access-2', app(VexereTmsTokenService::class)->token());
     }
 }
