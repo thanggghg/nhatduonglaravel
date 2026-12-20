@@ -70,7 +70,7 @@ class VexereTicketController extends Controller
                     ->timeout(15)
                     ->get(config('services.vexere_tms.ticket_url'), $query);
                 $response = $fetch($tmsTokens->token());
-                if ($response->status() === 401 && $tmsTokens->hasRefreshToken()) {
+                if ($response->status() === 401 && $tmsTokens->canRenew()) {
                     $tmsTokens->invalidate();
                     $response = $fetch($tmsTokens->refresh());
                 }

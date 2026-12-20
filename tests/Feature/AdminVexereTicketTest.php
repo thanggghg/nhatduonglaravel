@@ -201,4 +201,44 @@ class AdminVexereTicketTest extends TestCase
             && $request['client_id'] === 'website-client'
         );
     }
+
+    public function test_tms_password_login_uses_backend_bms_payload_without_exposing_credentials(): void
+    {
+        $admin = User::factory()->create();
+        Role::create(['name' => 'admin']);
+        $admin->assignRole('admin');
+        config()->set('app.key', 'base64:'.base64_encode(str_repeat('x', 32)));
+        config()->set('services.vexere_tms.token', null);
+        config()->set('services.vexere_tms.refresh_token', null);
+        config()->set('services.vexere_tms.username', 'private-bms-user');
+        config()->set('services.vexere_tms.password', 'private-bms-password');
+        config()->set('services.vexere_tms.device_id', str_repeat('a', 32));
+
+        Http::preventStrayRequests();
+        Http::fake([
+            'account-service.vexere.com/v1/oauth/token' => Http::response([
+                'access_token' => 'private-user-token',
+                'expires_in' => 3600,
+            ]),
+            'vctrip.vexere.com/daterange*' => Http::response([
+                'data' => ['booking' => [['code' => 'AE3310', 'booking_code' => 'LU31C18']]],
+            ]),
+        ]);
+
+        $this->actingAs($admin)->get(route('admin.vexere-tickets.index'))
+            ->assertOk()
+            ->assertSee('LU31C18')
+            ->assertDontSee('private-bms-user')
+            ->assertDontSee('private-bms-password')
+            ->assertDontSee('private-user-token');
+
+        Http::assertSent(fn ($request) =>
+            str_contains($request->url(), '/v1/oauth/token')
+            && $request['grant_type'] === 'password'
+            && $request['username'] === 'private-bms-user'
+            && $request['device']['finger_id'] === str_repeat('a', 32)
+            && $request->hasHeader('Origin-Request-Product', 'bms')
+        );
+        Http::assertSentCount(2);
+    }
 }
