@@ -8,14 +8,23 @@ use RuntimeException;
 
 class VexereTmsBookingDetailService
 {
-    public function lookup(string $bookingCode, array $baseQuery, VexereTmsTokenService $tokens): array
+    public function lookupMany(array $bookingCodes, array $baseQuery, VexereTmsTokenService $tokens): array
     {
+        $bookingCodes = array_slice(array_values(array_unique(array_filter(
+            $bookingCodes, static fn ($code) => is_string($code) && $code !== ''
+        ))), 0, 10);
+        if (!$bookingCodes) {
+            return [];
+        }
+
         $query = Arr::except($baseQuery, ['from_date', 'to_date']);
         $query['page'] = 1;
         $query['num_of_row'] = 10;
         $query['company_id'] = config('services.vexere_tms.detail_company_id');
         $query['is_bms_ticket_report'] = 1;
-        $query['list_booking_code[0]'] = $bookingCode;
+        foreach ($bookingCodes as $index => $code) {
+            $query["list_booking_code[$index]"] = $code;
+        }
 
         $fetch = fn (string $token) => Http::acceptJson()
             ->withToken($token)
@@ -40,7 +49,7 @@ class VexereTmsBookingDetailService
 
         $bookings = [];
         foreach ($response->json('data') as $item) {
-            if (!is_array($item) || ($item['code'] ?? null) !== $bookingCode) {
+            if (!is_array($item) || !in_array($item['code'] ?? null, $bookingCodes, true)) {
                 continue;
             }
             $customer = is_array($item['customer'] ?? null) ? $item['customer'] : [];
@@ -61,7 +70,7 @@ class VexereTmsBookingDetailService
                 ];
             }
 
-            $bookings[] = [
+            $bookings[$item['code']][] = [
                 'booking_code' => self::text($item['code'] ?? null),
                 'ticket_code' => self::text(data_get($item, 'ticket.code')),
                 'trip_id' => self::text($item['trip_id'] ?? null),

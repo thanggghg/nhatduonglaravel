@@ -13,6 +13,13 @@ class AdminVexereTicketTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config()->set('services.vexere_tms.username', null);
+        config()->set('services.vexere_tms.password', null);
+    }
+
     public function test_only_admin_can_view_ticket_list(): void
     {
         $this->get(route('admin.vexere-tickets.index'))
@@ -23,7 +30,7 @@ class AdminVexereTicketTest extends TestCase
             ->assertForbidden();
     }
 
-    public function test_admin_can_select_ticket_from_tms_response(): void
+    public function test_admin_sees_merged_ticket_table_from_two_api_requests(): void
     {
         $admin = User::factory()->create();
         Role::create(['name' => 'admin']);
@@ -59,7 +66,6 @@ class AdminVexereTicketTest extends TestCase
             ->get(route('admin.vexere-tickets.index', [
                 'from_date' => '15-12-2026',
                 'to_date' => '31-12-2026',
-                'selected' => 'AE3310',
             ]))
             ->assertOk()
             ->assertSee('AE3310')
@@ -70,9 +76,11 @@ class AdminVexereTicketTest extends TestCase
             ->assertDontSee('DO_NOT_SHOW')
             ->assertDontSee('test-only-token');
 
+        Http::assertSentCount(2);
         Http::assertSent(fn ($request) =>
             $request->hasHeader('Authorization', 'Bearer test-only-token')
             && $request['company_id'] == 32151
+            && $request['num_of_row'] == 10
             && $request['from_date'] === '15-12-2026'
             && $request['to_date'] === '31-12-2026'
             && $request['group_conditions'] === 'BookingCode,TripId'
@@ -80,8 +88,39 @@ class AdminVexereTicketTest extends TestCase
         Http::assertSent(fn ($request) =>
             str_contains($request->url(), '/v1/booking/bylistbookingcode')
             && $request['list_booking_code[0]'] === 'LU31C18'
+            && $request['list_booking_code[1]'] === '2E2CGHU'
             && $request['company_id'] == 39221
             && $request['is_bms_ticket_report'] == 1
+        );
+    }
+
+    public function test_ten_tickets_are_enriched_in_one_batched_detail_request(): void
+    {
+        $admin = User::factory()->create();
+        Role::create(['name' => 'admin']);
+        $admin->assignRole('admin');
+        config()->set('services.vexere_tms.token', 'test-only-token');
+        $items = array_map(fn ($i) => [
+            'code' => 'T'.str_pad((string) $i, 3, '0', STR_PAD_LEFT),
+            'booking_code' => 'B'.str_pad((string) $i, 3, '0', STR_PAD_LEFT),
+        ], range(1, 10));
+        Http::preventStrayRequests();
+        Http::fake([
+            'vctrip.vexere.com/daterange*' => Http::response(['data' => ['booking' => $items]]),
+            'api.vexere.com/v1/booking/bylistbookingcode*' => Http::response([
+                'data' => [['code' => 'B010', 'customer' => ['name' => 'Khách cuối']]],
+            ]),
+        ]);
+
+        $this->actingAs($admin)->get(route('admin.vexere-tickets.index'))
+            ->assertOk()->assertSee('Khách cuối')->assertSee('Trang tiếp');
+
+        Http::assertSentCount(2);
+        Http::assertSent(fn ($request) =>
+            str_contains($request->url(), '/v1/booking/bylistbookingcode')
+            && $request['list_booking_code[0]'] === 'B001'
+            && $request['list_booking_code[9]'] === 'B010'
+            && $request['num_of_row'] == 10
         );
     }
 
@@ -99,7 +138,7 @@ class AdminVexereTicketTest extends TestCase
         $this->actingAs($admin)
             ->get(route('admin.vexere-tickets.index'))
             ->assertOk()
-            ->assertSee('Chưa cấu hình token');
+            ->assertSee('Chưa cấu hình tài khoản OAuth');
 
         Http::assertNothingSent();
     }
@@ -142,6 +181,7 @@ class AdminVexereTicketTest extends TestCase
             'vctrip.vexere.com/daterange*' => Http::response([
                 'data' => ['booking' => [['code' => 'AE3310', 'booking_code' => 'LU31C18']]],
             ]),
+            'api.vexere.com/v1/booking/bylistbookingcode*' => Http::response(['data' => []]),
         ]);
 
         $this->actingAs($admin)->get(route('admin.vexere-tickets.index'))
@@ -152,7 +192,7 @@ class AdminVexereTicketTest extends TestCase
         $this->actingAs($admin)->get(route('admin.vexere-tickets.index'))
             ->assertOk();
 
-        Http::assertSentCount(3); // One refresh, two ticket list requests.
+        Http::assertSentCount(5); // One refresh, two list requests, two batched detail requests.
         Http::assertSent(fn ($request) =>
             str_contains($request->url(), '/v1/oauth/token')
             && $request['grant_type'] === 'refresh_token'
@@ -182,6 +222,9 @@ class AdminVexereTicketTest extends TestCase
                     'refresh_token' => 'refresh-'.$refreshes,
                     'expires_in' => 3600,
                 ]);
+            }
+            if (str_contains($request->url(), '/v1/booking/bylistbookingcode')) {
+                return Http::response(['data' => []]);
             }
             $lookups++;
             return $lookups === 1
@@ -249,6 +292,7 @@ class AdminVexereTicketTest extends TestCase
             'vctrip.vexere.com/daterange*' => Http::response([
                 'data' => ['booking' => [['code' => 'AE3310', 'booking_code' => 'LU31C18']]],
             ]),
+            'api.vexere.com/v1/booking/bylistbookingcode*' => Http::response(['data' => []]),
         ]);
 
         $this->actingAs($admin)->get(route('admin.vexere-tickets.index'))
@@ -265,6 +309,6 @@ class AdminVexereTicketTest extends TestCase
             && $request['device']['finger_id'] === str_repeat('a', 32)
             && $request->hasHeader('Origin-Request-Product', 'bms')
         );
-        Http::assertSentCount(2);
+        Http::assertSentCount(3);
     }
 }

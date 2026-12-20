@@ -13,6 +13,8 @@ use Throwable;
 
 class VexereTicketController extends Controller
 {
+    private const PAGE_SIZE = 10;
+
     public function index(Request $request, VexereTmsTokenService $tmsTokens, VexereTmsBookingDetailService $bookingDetails)
     {
         $today = Carbon::today('Asia/Ho_Chi_Minh');
@@ -20,7 +22,6 @@ class VexereTicketController extends Controller
             'from_date' => ['sometimes', 'required', 'date_format:d-m-Y'],
             'to_date' => ['sometimes', 'required', 'date_format:d-m-Y'],
             'page' => ['sometimes', 'integer', 'min:1', 'max:1000'],
-            'selected' => ['sometimes', 'string', 'max:50'],
         ]);
 
         $fromDate = $filters['from_date'] ?? $today->copy()->subDays(7)->format('d-m-Y');
@@ -47,7 +48,7 @@ class VexereTicketController extends Controller
                 ));
                 $baseQuery = [
                     'page' => $page,
-                    'num_of_row' => 100,
+                    'num_of_row' => self::PAGE_SIZE,
                     'status' => -3,
                     'type' => '2,3,4',
                     'is_bms_confirmed' => 0,
@@ -96,7 +97,7 @@ class VexereTicketController extends Controller
                         if (!is_string($code) || !is_string($bookingCode)) continue;
                         $tickets[] = ['code' => $code, 'booking_code' => $bookingCode];
                     }
-                    $hasNext = count($response->json('data.booking')) >= 100;
+                    $hasNext = count($response->json('data.booking')) >= self::PAGE_SIZE;
                 }
             } catch (RuntimeException $exception) {
                 $error = 'Không lấy được token VeXeRe. Vui lòng kiểm tra cấu hình xác thực trên máy chủ.';
@@ -106,22 +107,23 @@ class VexereTicketController extends Controller
             }
         }
 
-        $selected = collect($tickets)->firstWhere('code', $filters['selected'] ?? '');
-        $details = [];
         $detailError = null;
-        if ($selected && !$error) {
+        if ($tickets && !$error) {
             try {
-                $details = $bookingDetails->lookup($selected['booking_code'], $baseQuery, $tmsTokens);
-                if (!$details) {
-                    $detailError = 'Chưa tìm thấy chi tiết cho mã đặt chỗ này trên VeXeRe.';
+                $details = $bookingDetails->lookupMany(
+                    array_column($tickets, 'booking_code'), $baseQuery, $tmsTokens
+                );
+                foreach ($tickets as &$ticket) {
+                    $ticket['details'] = $details[$ticket['booking_code']] ?? [];
                 }
+                unset($ticket);
             } catch (Throwable) {
-                $detailError = 'Không tải được thông tin chi tiết vé. Vui lòng thử chọn lại sau.';
+                $detailError = 'Không tải được thông tin chi tiết. Mã vé vẫn được hiển thị để bạn thử lại sau.';
             }
         }
 
         return response()->view('admin.vexere-tickets.index', compact(
-            'tickets', 'selected', 'details', 'detailError', 'fromDate', 'toDate', 'page', 'hasNext', 'error'
+            'tickets', 'detailError', 'fromDate', 'toDate', 'page', 'hasNext', 'error'
         ))->header('Cache-Control', 'private, no-store');
     }
 }
