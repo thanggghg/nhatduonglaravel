@@ -120,8 +120,8 @@ class VexereTicketController extends Controller
             }
         }
 
-        return view('admin.vexere-tickets.index', compact(
+        return response()->view('admin.vexere-tickets.index', compact(
             'tickets', 'selected', 'details', 'detailError', 'fromDate', 'toDate', 'page', 'hasNext', 'error'
-        ));
+        ))->header('Cache-Control', 'private, no-store');
     }
 }
