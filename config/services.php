@@ -55,6 +55,12 @@ return [
         ],
     ],
 
+    'vexere_tms' => [
+        'ticket_url' => env('VEXERE_TMS_TICKET_URL', 'https://vctrip.vexere.com/daterange'),
+        'token' => env('VEXERE_TMS_TOKEN'),
+        'company_id' => env('VEXERE_TMS_COMPANY_ID', 32151),
+    ],
+
     'sepay' => [
         'base_url' => env('SEPAY_API_URL', 'https://userapi.sepay.vn'),
         'api_token' => env('SEPAY_API_TOKEN'),

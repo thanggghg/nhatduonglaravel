@@ -13,6 +13,7 @@ use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\InternalSePayReconciliationController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\Admin\AdminBookingController;
+use App\Http\Controllers\Admin\VexereTicketController;
 use App\Http\Controllers\Admin\AdminAuthController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\AdminRouteController;
@@ -91,6 +92,7 @@ Route::prefix('admin')->name('admin.')->middleware('noindex')->group(function ()
         Route::resource('banners', AdminBannerController::class)->except(['show']);
         Route::resource('schedules', AdminScheduleController::class)->except(['show']);
         Route::get('/bookings', [AdminBookingController::class, 'index'])->name('bookings.index');
+        Route::get('/ve-vexere', [VexereTicketController::class, 'index'])->name('vexere-tickets.index');
         Route::patch('/bookings/{booking}', [AdminBookingController::class, 'update'])->name('bookings.update');
         Route::resource('faqs', AdminFaqController::class)->except(['show']);
         Route::resource('pages', AdminPageController::class)->except(['show']);
