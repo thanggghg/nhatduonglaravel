@@ -65,6 +65,9 @@ class AdminVexereTicketTest extends TestCase
         Role::create(['name' => 'admin']);
         $admin->assignRole('admin');
         config()->set('services.vexere_tms.token', null);
+        config()->set('services.vexere_tms.refresh_token', null);
+        config()->set('services.vexere.client_id', null);
+        config()->set('services.vexere.client_secret', null);
         Http::fake();
 
         $this->actingAs($admin)
@@ -166,5 +169,36 @@ class AdminVexereTicketTest extends TestCase
         $this->assertSame(2, $refreshes);
         $this->assertSame(2, $lookups);
         $this->assertSame('access-2', app(VexereTmsTokenService::class)->token());
+    }
+
+    public function test_existing_website_oauth_is_used_when_no_tms_token_is_configured(): void
+    {
+        $admin = User::factory()->create();
+        Role::create(['name' => 'admin']);
+        $admin->assignRole('admin');
+        config()->set('services.vexere_tms.token', null);
+        config()->set('services.vexere_tms.refresh_token', null);
+        config()->set('services.vexere.client_id', 'website-client');
+        config()->set('services.vexere.client_secret', 'website-secret');
+
+        Http::preventStrayRequests();
+        Http::fake([
+            'account-service.nhaxenhatduong.com/v1/oauth/token' => Http::response([
+                'access_token' => 'website-oauth-token',
+            ]),
+            'vctrip.vexere.com/daterange*' => Http::response([], 403),
+        ]);
+
+        $this->actingAs($admin)->get(route('admin.vexere-tickets.index'))
+            ->assertOk()
+            ->assertSee('không có quyền xem vé')
+            ->assertDontSee('website-oauth-token');
+
+        Http::assertSentCount(2);
+        Http::assertSent(fn ($request) =>
+            str_contains($request->url(), '/v1/oauth/token')
+            && $request['grant_type'] === 'client_credentials'
+            && $request['client_id'] === 'website-client'
+        );
     }
 }

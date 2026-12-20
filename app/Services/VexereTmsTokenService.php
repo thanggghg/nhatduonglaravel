@@ -13,10 +13,18 @@ class VexereTmsTokenService
     private const ACCESS_CACHE_KEY = 'vexere_tms.access_token';
     private const REFRESH_CACHE_KEY = 'vexere_tms.refresh_token';
 
+    public function __construct(private VexereTripService $trips)
+    {
+    }
+
     public function configured(): bool
     {
         return filled(config('services.vexere_tms.refresh_token'))
-            || filled(config('services.vexere_tms.token'));
+            || filled(config('services.vexere_tms.token'))
+            || (
+                filled(config('services.vexere.client_id'))
+                && filled(config('services.vexere.client_secret'))
+            );
     }
 
     public function hasRefreshToken(): bool
@@ -40,11 +48,13 @@ class VexereTmsTokenService
         }
 
         $token = config('services.vexere_tms.token');
-        if (!is_string($token) || trim($token) === '') {
-            throw new RuntimeException('TMS credentials are not configured.');
+        if (is_string($token) && trim($token) !== '') {
+            return trim($token);
         }
 
-        return trim($token);
+        // Reuse the existing website OAuth client_credentials flow when no TMS
+        // session token is configured. VeXeRe may still deny this token on TMS.
+        return $this->trips->accessToken();
     }
 
     public function refresh(): string

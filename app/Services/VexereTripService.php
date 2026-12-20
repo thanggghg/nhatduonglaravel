@@ -403,6 +403,11 @@ class VexereTripService
         ];
     }
 
+    public function accessToken(string $locale = 'vi'): string
+    {
+        return $this->token($locale);
+    }
+
     private function token(string $locale): string
     {
         return Cache::remember('vexere.oauth_token.'.$locale, now()->addMinutes(50), function () use ($locale) {

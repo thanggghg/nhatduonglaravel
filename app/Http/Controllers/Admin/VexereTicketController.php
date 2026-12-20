@@ -36,7 +36,7 @@ class VexereTicketController extends Controller
         $hasNext = false;
 
         if (!$tmsTokens->configured()) {
-            $error = 'Chưa cấu hình token hoặc refresh token VeXeRe TMS trên máy chủ.';
+            $error = 'Chưa cấu hình tài khoản OAuth hoặc token VeXeRe TMS trên máy chủ.';
         } else {
             try {
                 $sources = array_merge([[200, 210]], array_map(
@@ -93,7 +93,7 @@ class VexereTicketController extends Controller
                     $hasNext = count($response->json('data.booking')) >= 100;
                 }
             } catch (RuntimeException $exception) {
-                $error = 'Không thể cấp lại token VeXeRe TMS. Vui lòng kiểm tra refresh token trên máy chủ.';
+                $error = 'Không lấy được token VeXeRe. Vui lòng kiểm tra cấu hình xác thực trên máy chủ.';
             } catch (Throwable $exception) {
                 report($exception);
                 $error = 'Không kết nối được với VeXeRe. Vui lòng thử lại sau.';
